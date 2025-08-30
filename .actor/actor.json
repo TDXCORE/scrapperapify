@@ -1,0 +1,334 @@
+{
+  "actorSpecification": 1,
+  "name": "linkedin-scraper-crawlee",
+  "title": "LinkedIn Profile & Activity Scraper",
+  "description": "Scrape LinkedIn profiles and activities (posts, newsletters, events) using authorized credentials with Crawlee and Playwright",
+  "version": "1.0.0",
+  "meta": {
+    "templateId": "typescript-playwright"
+  },
+  "input": {
+    "title": "LinkedIn Scraper Configuration",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+      "cookies": {
+        "title": "🍪 LinkedIn Cookies (Recommended)",
+        "type": "array",
+        "description": "LinkedIn authentication cookies extracted from your browser. More reliable than credentials. See documentation for extraction guide.",
+        "editor": "json",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Cookie name (e.g., li_at)"
+            },
+            "value": {
+              "type": "string",
+              "description": "Cookie value"
+            },
+            "domain": {
+              "type": "string",
+              "description": "Cookie domain (e.g., .linkedin.com)"
+            },
+            "path": {
+              "type": "string",
+              "default": "/"
+            },
+            "expires": {
+              "type": "number",
+              "description": "Expiration timestamp"
+            },
+            "secure": {
+              "type": "boolean",
+              "default": true
+            },
+            "httpOnly": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      },
+      "cookiesJson": {
+        "title": "🍪 Cookies JSON (Alternative)",
+        "type": "string", 
+        "description": "LinkedIn cookies as JSON string. Paste directly from browser extensions like EditThisCookie.",
+        "editor": "textarea",
+        "isSecret": true
+      },
+      "userAgent": {
+        "title": "User Agent (Optional)",
+        "type": "string",
+        "description": "Custom user agent string. Will use default if not provided.",
+        "default": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+      },
+      "credentials": {
+        "title": "LinkedIn Credentials (Fallback)",
+        "type": "object",
+        "description": "LinkedIn account credentials - use only if cookies are not available. Cookies are more reliable.",
+        "editor": "json",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string",
+            "description": "LinkedIn account email",
+            "isSecret": true
+          },
+          "password": {
+            "title": "Password", 
+            "type": "string",
+            "description": "LinkedIn account password",
+            "isSecret": true
+          }
+        }
+      },
+      "startUrls": {
+        "title": "Profile URLs",
+        "type": "array",
+        "description": "LinkedIn profile URLs to scrape",
+        "editor": "stringList",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        },
+        "minItems": 1,
+        "default": ["https://www.linkedin.com/in/example-profile/"]
+      },
+      "includeTypes": {
+        "title": "Content Types",
+        "type": "array",
+        "description": "Types of content to scrape from profiles",
+        "editor": "select",
+        "items": {
+          "type": "string",
+          "enum": ["post", "newsletter", "event"]
+        },
+        "default": ["post", "newsletter", "event"],
+        "uniqueItems": true
+      },
+      "maxItems": {
+        "title": "Maximum Items",
+        "type": "integer",
+        "description": "Maximum total items to scrape per profile",
+        "minimum": 1,
+        "maximum": 10000,
+        "default": 500
+      },
+      "maxPerType": {
+        "title": "Maximum Per Type",
+        "type": "object",
+        "description": "Maximum items per content type",
+        "editor": "json",
+        "properties": {
+          "post": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 400
+          },
+          "newsletter": {
+            "type": "integer", 
+            "minimum": 1,
+            "default": 100
+          },
+          "event": {
+            "type": "integer",
+            "minimum": 1, 
+            "default": 100
+          }
+        }
+      },
+      "dateRange": {
+        "title": "Date Range Filter",
+        "type": "object",
+        "description": "Optional date range to filter content",
+        "editor": "json",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Start date (YYYY-MM-DD)"
+          },
+          "to": {
+            "type": "string", 
+            "format": "date",
+            "description": "End date (YYYY-MM-DD)"
+          }
+        }
+      },
+      "proxy": {
+        "title": "Proxy Configuration",
+        "type": "object",
+        "description": "Proxy settings for requests",
+        "editor": "json",
+        "properties": {
+          "useApifyProxy": {
+            "type": "boolean",
+            "description": "Use Apify Proxy for requests",
+            "default": true
+          },
+          "groups": {
+            "type": "array",
+            "description": "Apify Proxy groups to use",
+            "items": {
+              "type": "string"
+            },
+            "default": ["RESIDENTIAL"]
+          }
+        }
+      },
+      "concurrency": {
+        "title": "Concurrency",
+        "type": "integer",
+        "description": "Number of concurrent browser instances (recommended: 1 for authentication)",
+        "minimum": 1,
+        "maximum": 5,
+        "default": 1
+      },
+      "requestIntervalMs": {
+        "title": "Request Interval",
+        "type": "object",
+        "description": "Delay between requests in milliseconds",
+        "editor": "json",
+        "properties": {
+          "min": {
+            "type": "integer",
+            "minimum": 1000,
+            "default": 4000
+          },
+          "max": {
+            "type": "integer", 
+            "minimum": 2000,
+            "default": 8000
+          }
+        }
+      },
+      "scrollTimeoutMs": {
+        "title": "Scroll Timeout",
+        "type": "integer",
+        "description": "Timeout between page scrolls in milliseconds",
+        "minimum": 1000,
+        "maximum": 30000,
+        "default": 10000
+      },
+      "maxScrolls": {
+        "title": "Maximum Scrolls",
+        "type": "integer",
+        "description": "Maximum number of scrolls per activity feed",
+        "minimum": 5,
+        "maximum": 100,
+        "default": 30
+      },
+      "output": {
+        "title": "Output Configuration",
+        "type": "object", 
+        "description": "Output file settings",
+        "editor": "json",
+        "properties": {
+          "xlsx": {
+            "type": "boolean",
+            "description": "Generate Excel (.xlsx) file",
+            "default": true
+          },
+          "xlsxFileName": {
+            "type": "string",
+            "description": "Excel filename",
+            "default": "linkedin_export.xlsx"
+          }
+        }
+      },
+      "failOnMissingPublicData": {
+        "title": "Fail on Missing Data",
+        "type": "boolean",
+        "description": "Fail the run if public data cannot be accessed",
+        "default": false
+      }
+    },
+    "required": ["startUrls"]
+  },
+  "dockerfile": "./Dockerfile",
+  "readme": "./README.md",
+  "categories": ["SCRAPER"],
+  "defaultRunOptions": {
+    "memoryMbytes": 4096,
+    "timeoutSecs": 3600
+  },
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "LinkedIn Items",
+      "description": "Scraped LinkedIn profile data and activities",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "transformation": {
+            "fields": [
+              "profile_name",
+              "item_type", 
+              "published_at",
+              "caption",
+              "reaction_count",
+              "comment_count",
+              "share_count"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "caption": {
+                "format": "text",
+                "label": "Caption Preview"
+              },
+              "published_at": {
+                "format": "datetime"
+              }
+            }
+          }
+        },
+        "posts": {
+          "title": "Posts Only",
+          "transformation": {
+            "fields": [
+              "profile_name",
+              "item_url",
+              "published_at", 
+              "caption",
+              "reaction_count",
+              "comment_count",
+              "hashtags",
+              "mentions"
+            ],
+            "filter": "item_type == 'post'"
+          }
+        },
+        "engagement": {
+          "title": "Engagement Metrics",
+          "transformation": {
+            "fields": [
+              "profile_name",
+              "item_type",
+              "reaction_count",
+              "comment_count", 
+              "share_count"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "reaction_count": {
+                "format": "number"
+              },
+              "comment_count": {
+                "format": "number"
+              },
+              "share_count": {
+                "format": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

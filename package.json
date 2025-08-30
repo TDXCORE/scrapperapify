@@ -1,0 +1,52 @@
+{
+  "name": "linkedin-scraper-crawlee",
+  "version": "1.0.0",
+  "description": "LinkedIn profile and activity scraper using Crawlee with authorized credentials",
+  "main": "dist/main.js",
+  "type": "module",
+  "scripts": {
+    "start": "npm run build && node dist/main.js",
+    "build": "tsc",
+    "dev": "tsx src/main.ts",
+    "lint": "eslint src --ext .ts,.js",
+    "lint:fix": "eslint src --ext .ts,.js --fix",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "linkedin",
+    "scraper",
+    "crawlee",
+    "apify",
+    "typescript",
+    "playwright"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "crawlee": "^3.7.3",
+    "playwright": "^1.40.1",
+    "@crawlee/playwright": "^3.7.3",
+    "apify": "^3.1.13",
+    "zod": "^3.22.4",
+    "exceljs": "^4.4.0",
+    "cheerio": "^1.0.0-rc.12",
+    "he": "^1.2.0",
+    "linkedom": "^0.16.8",
+    "winston": "^3.11.0",
+    "dotenv": "^16.3.1",
+    "user-agents": "^1.1.0",
+    "dayjs": "^1.11.10"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.5",
+    "@types/he": "^1.2.3",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "eslint": "^8.56.0",
+    "tsx": "^4.6.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
